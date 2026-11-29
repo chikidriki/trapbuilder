@@ -1,0 +1,14 @@
+name: TrapBuilder
+version: '${project.version}'
+main: ru.trapbuilder.TrapBuilder
+api-version: '26.3'
+description: Создание ловушек по выделенной области (2 позиции)
+commands:
+  trap:
+    description: Главная команда конструктора ловушек
+    usage: /trap <wand|pos1|pos2|create|save|delete|list|give|timer|undo|help>
+    aliases: [lovushka, tb]
+permissions:
+  trapbuilder.use:
+    description: Доступ к конструктору ловушек
+    default: op
