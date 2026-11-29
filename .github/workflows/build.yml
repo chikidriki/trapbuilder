@@ -11,11 +11,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Show files
-        run: find . -type f -not -path "./.git/*" | sort
+      - name: Find pom.xml
+        id: pom
+        run: |
+          echo "Files in repository:"
+          find . -type f -not -path "./.git/*" | sort
+          POM=$(find . -type f -name pom.xml -not -path "*/target/*" | head -n 1)
+          if [ -z "$POM" ]; then
+            echo "::error::pom.xml not found in the repository"
+            exit 1
+          fi
+          echo "Using $POM"
+          echo "pom=$POM" >> "$GITHUB_OUTPUT"
+          echo "dir=$(dirname "$POM")" >> "$GITHUB_OUTPUT"
       - name: Build
-        run: mvn -B package
+        run: mvn -B package --file "${{ steps.pom.outputs.pom }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: TrapBuilder
-          path: target/*.jar
+          name: ${{ github.event.repository.name }}
+          path: ${{ steps.pom.outputs.dir }}/target/*.jar
